@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-with-ip
+  namespace: default
+  labels:
+    app: ip-app    
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ip-app
+  template:
+    metadata:
+      labels:
+        app: ip-app
+    spec:
+      containers:
+      - name: app
+        image: nginx:latest
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        ports:
+        - containerPort: 80
+        command: ["/bin/sh"]
+        args:
+        - -c
+        - |
+          cat > /usr/share/nginx/html/index.html <<EOF
+          <!doctype html>
+          <html>
+            <head>
+              <meta charset="utf-8" />
+              <title>Pod Info</title>
+            </head>
+            <body>
+              <h1>Nginx on Kubernetes</h1>
+              <p><strong>Pod IP:</strong> $POD_IP</p>
+              <p><strong>Pod Name:</strong> $POD_NAME</p>
+              <p><strong>Node:</strong> $NODE_NAME</p>
+            </body>
+          </html>
+          EOF
+          nginx -g 'daemon off;'

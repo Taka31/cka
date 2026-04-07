@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+    env: sandbox
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: nginx
+      env: sandbox
+  template:
+    metadata:
+      labels:
+        app: nginx
+        env: sandbox
+    spec:
+      containers:
+      - name: nginx
+        image: app-test:1.0
+        ports:
+        - containerPort: 80
